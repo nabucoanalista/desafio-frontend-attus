@@ -1,0 +1,159 @@
+<main class="page">
+  <section class="hero">
+    <span class="eyebrow">Desafio prático</span>
+    <h1>Usuários</h1>
+    <p>Etapa inicial da aplicação com dados mockados e carregamento da lista.</p>
+  </section>
+
+  <section class="search-box">
+    <label for="busca-usuarios">Buscar por nome</label>
+    <input
+      id="busca-usuarios"
+      type="text"
+      placeholder="Digite um nome"
+      [formControl]="searchControl"
+    />
+
+    <div class="search-actions">
+      <button type="button" class="primary-button" (click)="startNewUser()">
+        <span class="button-icon button-icon-plus" aria-hidden="true">+</span>
+        <span>Novo usuário</span>
+      </button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <p class="status">Carregando usuários...</p>
+  } @else if (errorMessage()) {
+    <p class="status error">{{ errorMessage() }}</p>
+  } @else if (users().length === 0) {
+    <p class="status">Nenhum usuário encontrado.</p>
+  } @else {
+    <section class="users-list">
+      @for (user of users(); track user.id) {
+        <article class="user-card">
+          <div class="card-header">
+            <div>
+              <h2>{{ user.nome }}</h2>
+              <p>{{ user.email }}</p>
+            </div>
+          </div>
+
+          <dl>
+            <div>
+              <dt>CPF</dt>
+              <dd>{{ user.cpf }}</dd>
+            </div>
+            <div>
+              <dt>Telefone</dt>
+              <dd>{{ user.telefone }}</dd>
+            </div>
+          </dl>
+
+          <div class="card-bottom-row">
+            <div class="card-meta">
+              <span class="card-meta-label">Tipo</span>
+              <span class="card-meta-value">{{ user.tipoTelefone }}</span>
+            </div>
+
+            <button type="button" class="secondary-button" (click)="startEditUser(user)">
+              Editar
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</main>
+
+@if (isModalOpen()) {
+  <div class="modal-backdrop" (click)="closeModal()"></div>
+
+  <section class="modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">Cadastro</span>
+        <h2 id="modal-title">{{ modalTitle }}</h2>
+      </div>
+
+      <button type="button" class="icon-button" (click)="closeModal()" aria-label="Fechar modal">
+        x
+      </button>
+    </div>
+
+    <form class="modal-form" [formGroup]="userForm" (ngSubmit)="saveUser()">
+      <label>
+        <span>Nome</span>
+        <input type="text" formControlName="nome" placeholder="Digite o nome" />
+        @if (hasError('nome')) {
+          <small class="field-error">{{ getErrorMessage('nome') }}</small>
+        }
+      </label>
+
+      <label>
+        <span>E-mail</span>
+        <input type="email" formControlName="email" placeholder="Digite o e-mail" />
+        @if (hasError('email')) {
+          <small class="field-error">{{ getErrorMessage('email') }}</small>
+        }
+      </label>
+
+      <label>
+        <span>CPF</span>
+        <input
+          type="text"
+          formControlName="cpf"
+          placeholder="Digite o CPF"
+          inputmode="numeric"
+          maxlength="14"
+          (input)="onCpfInput($event)"
+        />
+        @if (hasError('cpf')) {
+          <small class="field-error">{{ getErrorMessage('cpf') }}</small>
+        }
+      </label>
+
+      <label>
+        <span>Telefone</span>
+        <input
+          type="text"
+          formControlName="telefone"
+          placeholder="Digite o telefone"
+          inputmode="numeric"
+          maxlength="15"
+          (input)="onPhoneInput($event)"
+        />
+        @if (hasError('telefone')) {
+          <small class="field-error">{{ getErrorMessage('telefone') }}</small>
+        }
+      </label>
+
+      <label>
+        <span>Tipo de telefone</span>
+        <div class="phone-type-group" role="group" aria-label="Tipo de telefone">
+          @for (phoneType of phoneTypes; track phoneType) {
+            <button
+              type="button"
+              class="phone-type-button"
+              [class.active]="userForm.controls.tipoTelefone.value === phoneType"
+              (click)="userForm.controls.tipoTelefone.setValue(phoneType)"
+            >
+              {{ phoneType }}
+            </button>
+          }
+        </div>
+      </label>
+
+      @if (modalErrorMessage()) {
+        <p class="modal-error-message">{{ modalErrorMessage() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="ghost-button" (click)="closeModal()">Cancelar</button>
+        <button type="submit" class="primary-button" [disabled]="userForm.invalid || isSubmitting()">
+          Salvar
+        </button>
+      </div>
+    </form>
+  </section>
+}
