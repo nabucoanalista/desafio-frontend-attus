@@ -73,3 +73,15 @@ As principais escolhas deste projeto foram:
 ## Observação final
 
 O objetivo desta entrega foi priorizar clareza, organização e uma solução compatível com o escopo do teste, sem inflar a arquitetura além do necessário.
+
+## Telas / prévia
+
+Capturas da aplicação com os dados mockados do próprio projeto.
+
+### Lista de usuários
+
+![Lista de usuários](docs/desafio-frontend-attus-lista-usuarios.png)
+
+### Modal de cadastro
+
+![Modal de cadastro](docs/desafio-frontend-attus-modal-cadastro.png)
